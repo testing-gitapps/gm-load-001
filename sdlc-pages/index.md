@@ -1,5 +1,4 @@
 ---
 title: SDLC pages test
 ---
-Updated 2026-12-17 17:50:31
-{% if broken %}
+Updated 2026-12-17 17:52:40
