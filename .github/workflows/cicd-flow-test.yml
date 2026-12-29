@@ -2,34 +2,51 @@ name: cicd-flow-test
 on:
   workflow_dispatch:
     inputs:
-      fail_stage: {description: none|lint|test|package|deploy, required: true, default: none}
+      fail_stage:
+        description: "none, lint, test, package or deploy"
+        required: true
+        default: none
 jobs:
   lint:
     runs-on: [self-hosted, Linux]
     steps:
       - name: Run linter
-        run: echo lint ok; [ "${{ inputs.fail_stage }}" != "lint" ]
+        run: |
+          echo "lint ok"
+          [ "${{ inputs.fail_stage }}" != "lint" ]
   test:
     needs: lint
     runs-on: [self-hosted, Linux]
     steps:
       - name: Unit tests
-        run: echo "tests: 42 passed"; sleep 5; [ "${{ inputs.fail_stage }}" != "test" ]
+        run: |
+          echo "tests 42 passed"
+          sleep 5
+          [ "${{ inputs.fail_stage }}" != "test" ]
       - name: Integration tests
-        run: echo "integration ok"
+        run: |
+          echo "integration ok"
   package:
     needs: test
     runs-on: [self-hosted, Linux]
     steps:
       - name: Build package
-        run: mkdir -p dist && echo build > dist/app.txt; [ "${{ inputs.fail_stage }}" != "package" ]
+        run: |
+          mkdir -p dist
+          echo build > dist/app.txt
+          [ "${{ inputs.fail_stage }}" != "package" ]
       - name: Upload artifact
         uses: actions/upload-artifact@v4
-        with: {name: app-package, path: dist/}
+        with:
+          name: app-package
+          path: dist/
   deploy:
     needs: package
     runs-on: [self-hosted, Linux]
     environment: staging
     steps:
       - name: Deploy to server
-        run: echo "deploying to staging server"; sleep 3; [ "${{ inputs.fail_stage }}" != "deploy" ]
+        run: |
+          echo "deploying to staging server"
+          sleep 3
+          [ "${{ inputs.fail_stage }}" != "deploy" ]
