@@ -2,13 +2,15 @@ name: runner-jobs-test
 on:
   workflow_dispatch:
     inputs:
-      outcome: {description: success|failure|long, required: true, default: success}
+      outcome: {description: success|failure|long|cancel|timeout, required: true, default: success}
 jobs:
   probe:
     runs-on: [self-hosted, Linux]
+    timeout-minutes: ${{ inputs.outcome == 'timeout' && 1 || 30 }}
     steps:
       - run: |
           echo "outcome=${{ inputs.outcome }}"
           if [ "${{ inputs.outcome }}" = "failure" ]; then exit 1; fi
           if [ "${{ inputs.outcome }}" = "long" ]; then sleep 240; fi
           if [ "${{ inputs.outcome }}" = "cancel" ]; then sleep 300; fi
+          if [ "${{ inputs.outcome }}" = "timeout" ]; then sleep 150; fi
